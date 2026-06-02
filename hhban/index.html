@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#667eea">
+    <link rel="manifest" href="manifest.json">
+    <meta name="description" content="基于艾宾浩斯遗忘曲线的英语单词复习应用，帮助小学生科学记忆单词">
+    <meta name="keywords" content="英语单词,艾宾浩斯,小学英语,单词复习,记忆曲线">
+    <meta name="author" content="英语单词复习">
+    <meta property="og:title" content="英语单词复习">
+    <meta property="og:description" content="基于艾宾浩斯遗忘曲线的英语单词复习应用">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#667eea">
+    <title>英语单词复习 - 艾宾浩斯遗忘曲线</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-actions">
+                <button class="header-btn" onclick="shareApp()" title="分享应用">📤</button>
+                <button class="header-btn" onclick="installApp()" title="安装到桌面">📲</button>
+            </div>
+            <h1>📚 英语单词复习</h1>
+            <p class="subtitle">基于艾宾浩斯遗忘曲线，科学记忆小学单词</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('learn')">📖 学习</button>
+            <button class="tab-btn" onclick="showTab('review')">🔄 复习</button>
+            <button class="tab-btn" onclick="showTab('exercise')">📝 习题</button>
+            <button class="tab-btn" onclick="showTab('task')">🎯 任务</button>
+            <button class="tab-btn" onclick="showTab('shop')">🏪 商城</button>
+            <button class="tab-btn" onclick="showTab('progress')">📊 进度</button>
+        </nav>
+    </div>
+
+    <nav class="mobile-nav">
+        <button class="mobile-nav-btn active" onclick="showTab('learn')">📖</button>
+        <button class="mobile-nav-btn" onclick="showTab('review')">🔄</button>
+        <button class="mobile-nav-btn" onclick="showTab('exercise')">📝</button>
+        <button class="mobile-nav-btn" onclick="showTab('task')">🎯</button>
+        <button class="mobile-nav-btn" onclick="showTab('shop')">🏪</button>
+        <button class="mobile-nav-btn" onclick="showTab('progress')">📊</button>
+    </nav>
+
+    <div class="header-badge">
+        <span class="coins">💰 <span id="coinsCount">0</span></span>
+    </div>
+
+        <!-- 学习模块 -->
+        <div id="learn" class="tab-content active">
+            <div class="learn-intro">
+                <h3>📖 单词学习</h3>
+                <p>根据艾宾浩斯遗忘曲线，科学安排学习计划。点击下方按钮开始学习新单词！</p>
+            </div>
+            <div class="word-stats">
+                <div class="word-stat-item">
+                    <span class="stat-num" id="totalWordsCount">0</span>
+                    <span class="stat-text">总单词数</span>
+                </div>
+                <div class="word-stat-item">
+                    <span class="stat-num" id="unlearnedCount">0</span>
+                    <span class="stat-text">待学习</span>
+                </div>
+                <div class="word-stat-item">
+                    <span class="stat-num" id="todayNewCount">0</span>
+                    <span class="stat-text">今日新词</span>
+                </div>
+            </div>
+            <div class="word-card">
+                <div class="emoji-container" id="emojiContainer">🖼️</div>
+                <div class="word-info">
+                    <div class="word-header">
+                        <div class="word" id="word">点击开始学习</div>
+                        <button class="sound-btn" id="soundBtn" onclick="playSound()" title="播放发音">🔊</button>
+                    </div>
+                    <div class="phonetic" id="phonetic"></div>
+                    <div class="meaning" id="meaning"></div>
+                    <div class="example" id="example"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="showWord()">开始/下一个</button>
+                <button class="btn btn-secondary" onclick="toggleAnswer()">显示答案</button>
+                <button class="btn btn-success" onclick="markMastered()">✅ 已掌握</button>
+                <button class="btn btn-warning" onclick="markNeedReview()">⚠️ 需复习</button>
+            </div>
+        </div>
+
+        <!-- 复习模块 -->
+        <div id="review" class="tab-content">
+            <div class="review-header">
+                <h3>待复习单词</h3>
+                <p>根据艾宾浩斯遗忘曲线，今天需要复习 <span id="reviewCount">0</span> 个单词</p>
+            </div>
+            <div class="word-card" id="reviewCard" style="display: none;">
+                <div class="emoji-container" id="reviewEmojiContainer">🖼️</div>
+                <div class="word-info">
+                    <div class="word-header">
+                        <div class="word" id="reviewWord"></div>
+                        <button class="sound-btn" id="reviewSoundBtn" onclick="playReviewSound()" title="播放发音">🔊</button>
+                    </div>
+                    <div class="phonetic" id="reviewPhonetic"></div>
+                    <div class="meaning" id="reviewMeaning"></div>
+                    <div class="example" id="reviewExample"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="startReview()">开始复习</button>
+                <button class="btn btn-success" onclick="reviewMastered()" id="reviewMasteredBtn" style="display: none;">✅ 记得</button>
+                <button class="btn btn-danger" onclick="reviewForgot()" id="reviewForgotBtn" style="display: none;">❌ 忘记</button>
+                <button class="btn btn-secondary" onclick="toggleReviewAnswer()" id="reviewShowBtn" style="display: none;">显示答案</button>
+            </div>
+            <div id="reviewComplete" style="display: none;">
+                <h3>🎉 复习完成！</h3>
+                <p>本次复习了 <span id="reviewedCount">0</span> 个单词</p>
+                <p>正确: <span id="correctCount">0</span> | 错误: <span id="wrongCount">0</span></p>
+            </div>
+        </div>
+
+        <!-- 习题模块 -->
+        <div id="exercise" class="tab-content">
+            <div class="exercise-header">
+                <h3>📝 英语习题</h3>
+                <p>选择年级开始练习，每道题正确+3积分，正确率80%以上额外奖励10积分</p>
+            </div>
+            <div class="exercise-setting">
+                <label>选择年级：</label>
+                <select id="exerciseGrade">
+                    <option value="1">一年级</option>
+                    <option value="2">二年级</option>
+                    <option value="3">三年级</option>
+                    <option value="4">四年级</option>
+                    <option value="5">五年级</option>
+                    <option value="6">六年级</option>
+                </select>
+                <button class="btn btn-primary" onclick="startExercise()">开始练习</button>
+            </div>
+            <div class="exercise-card" id="exerciseCard" style="display: none;">
+                <div class="exercise-question" id="exerciseQuestion"></div>
+                <div class="exercise-hint" id="exerciseHint"></div>
+                <div id="exerciseOptions" class="exercise-options"></div>
+                <div class="exercise-result" id="exerciseResult"></div>
+                <div class="exercise-controls">
+                    <button class="btn btn-secondary" onclick="showHint()" id="exerciseHintBtn">💡 提示</button>
+                    <button class="btn btn-primary" onclick="submitAnswer()" id="exerciseSubmitBtn">提交答案</button>
+                    <button class="btn btn-success" onclick="nextExercise()" id="exerciseNextBtn">下一题 →</button>
+                </div>
+            </div>
+            <div id="exerciseComplete" style="display: none;">
+                <h3>🎉 练习完成！</h3>
+                <div class="exercise-stats">
+                    <div class="exercise-stat">
+                        <span class="stat-value" id="exerciseTotal">0</span>
+                        <span class="stat-label">总题数</span>
+                    </div>
+                    <div class="exercise-stat">
+                        <span class="stat-value correct" id="exerciseCorrect">0</span>
+                        <span class="stat-label">正确</span>
+                    </div>
+                    <div class="exercise-stat">
+                        <span class="stat-value wrong" id="exerciseWrong">0</span>
+                        <span class="stat-label">错误</span>
+                    </div>
+                    <div class="exercise-stat">
+                        <span class="stat-value" id="exercisePercent">0%</span>
+                        <span class="stat-label">正确率</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 进度模块 -->
+        <div id="progress" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWords">0</div>
+                    <div class="stat-label">总单词数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="masteredWords">0</div>
+                    <div class="stat-label">已掌握</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="learningWords">0</div>
+                    <div class="stat-label">学习中</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="todayReviewed">0</div>
+                    <div class="stat-label">今日复习</div>
+                </div>
+            </div>
+            <div class="progress-chart">
+                <h3>学习进度</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text">已掌握 <span id="progressPercent">0</span>%</p>
+            </div>
+            <div class="recent-activity">
+                <h3>最近学习记录</h3>
+                <div id="activityList" class="activity-list"></div>
+            </div>
+        </div>
+
+        <!-- 任务模块 -->
+        <div id="task" class="tab-content">
+            <div class="task-header">
+                <h3>🎯 每日任务</h3>
+            </div>
+            <div class="task-card">
+                <div class="task-setting">
+                    <label>设置每日目标单词数：</label>
+                    <input type="number" id="dailyTarget" min="1" max="50" value="10">
+                    <button class="btn btn-primary" onclick="saveDailyTarget()">保存设置</button>
+                </div>
+                <div class="task-progress">
+                    <div class="progress-info">
+                        <span class="progress-label">今日完成</span>
+                        <span class="progress-value"><span id="todayCompleted">0</span> / <span id="dailyTargetValue">10</span></span>
+                    </div>
+                    <div class="task-progress-bar">
+                        <div class="task-progress-fill" id="taskProgressFill"></div>
+                    </div>
+                </div>
+                <div class="task-rewards">
+                    <h4>🎁 奖励规则</h4>
+                    <ul>
+                        <li>✅ 学习1个单词：+1积分</li>
+                        <li>⭐ 复习1个单词：+2积分</li>
+                        <li>🏆 完成每日目标：+10积分</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCoins">0</div>
+                    <div class="stat-label">总积分</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="todayCoins">0</div>
+                    <div class="stat-label">今日获得</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="streakDays">0</div>
+                    <div class="stat-label">连续天数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCompleted">0</div>
+                    <div class="stat-label">累计完成</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商城模块 -->
+        <div id="shop" class="tab-content">
+            <div class="shop-header">
+                <h3>🏪 积分商城</h3>
+                <p>当前积分：<span class="coins-highlight">💰 <span id="shopCoins">0</span></span></p>
+            </div>
+            <div class="shop-section">
+                <h4>🎁 商品列表</h4>
+                <div id="shopItems" class="shop-items"></div>
+            </div>
+            <div class="shop-section">
+                <h4>⚙️ 添加商品</h4>
+                <div class="add-item-form">
+                    <input type="text" id="itemName" placeholder="商品名称">
+                    <input type="text" id="itemEmoji" placeholder="商品图标（如🎁）">
+                    <input type="number" id="itemPrice" min="1" placeholder="所需积分">
+                    <button class="btn btn-primary" onclick="addShopItem()">添加商品</button>
+                </div>
+            </div>
+            <div class="shop-section">
+                <h4>📦 我的兑换记录</h4>
+                <div id="purchaseHistory" class="purchase-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
+    <script src="ebbinghaus.js"></script>
+    <script src="exercises.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // 注册Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then((registration) => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch((err) => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
